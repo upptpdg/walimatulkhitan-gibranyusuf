@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Video Saya</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #f0f2f5;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            text-align: center;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 90%;
+        }
+        video {
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Selamat Datang di Website Video Saya</h1>
+        <p>Di bawah ini adalah video yang dijalankan langsung dari GitHub Pages.</p>
+        
+        <!-- KODE UTAMA UNTUK MEMUTAR VIDEO -->
+        <video controls autoplay muted loop>
+            <source src="video-ku.mp4" type="video/mp4">
+            Maaf, browser kamu tidak mendukung pemutar video ini.
+        </video>
+    </div>
+
+</body>
+</html>
