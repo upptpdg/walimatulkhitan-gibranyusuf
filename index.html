@@ -1,48 +1,323 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Website Video Saya</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background-color: #f0f2f5;
-            min-height: 100vh;
-            margin: 0;
-        }
-        .container {
-            text-align: center;
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            max-width: 800px;
-            width: 90%;
-        }
-        video {
-            width: 100%;
-            border-radius: 8px;
-            margin-top: 15px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Undangan Digital</title>
+<style>
+  :root{
+    --ink:#f3ecdf;
+    --deep:#12181f;
+    --deep2:#1a2330;
+    --gold:#c9a35a;
+    --gold-soft:#e4c98a;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html,body{
+    width:100%;
+    height:100%;
+    background:var(--deep);
+    overflow:hidden;
+    font-family:'Cormorant Garamond', Georgia, serif;
+  }
+
+  #stage{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    background:var(--deep);
+  }
+
+  /* ---------- COVER ---------- */
+  #cover{
+    position:absolute;
+    inset:0;
+    z-index:10;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(ellipse at 50% 20%, var(--deep2) 0%, var(--deep) 65%);
+    transition:opacity .9s ease, visibility .9s ease;
+  }
+
+  #cover.hide{
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+  }
+
+  .frame{
+    position:relative;
+    width:min(86vw, 380px);
+    padding:48px 28px 40px;
+    text-align:center;
+    border:1px solid rgba(201,163,90,0.35);
+    border-radius:2px;
+  }
+
+  .frame::before,
+  .frame::after{
+    content:"";
+    position:absolute;
+    width:22px;
+    height:22px;
+    border:1px solid var(--gold);
+    opacity:.8;
+  }
+  .frame::before{ top:-1px; left:-1px; border-right:none; border-bottom:none; }
+  .frame::after{ bottom:-1px; right:-1px; border-left:none; border-top:none; }
+
+  .eyebrow{
+    font-family: Georgia, serif;
+    font-size:11px;
+    letter-spacing:.35em;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+    opacity:.85;
+    margin-bottom:18px;
+  }
+
+  .title{
+    font-size:30px;
+    line-height:1.25;
+    color:var(--ink);
+    letter-spacing:.02em;
+    margin-bottom:10px;
+  }
+
+  .sub{
+    font-size:15px;
+    color:var(--ink);
+    opacity:.65;
+    letter-spacing:.03em;
+    margin-bottom:34px;
+  }
+
+  /* Seal button */
+  #openBtn{
+    appearance:none;
+    border:none;
+    background:none;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+    margin:0 auto;
+    padding:6px;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  .seal{
+    width:74px;
+    height:74px;
+    border-radius:50%;
+    border:1.4px solid var(--gold);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    animation:pulse 2.6s ease-in-out infinite;
+  }
+
+  .seal::before{
+    content:"";
+    position:absolute;
+    inset:8px;
+    border-radius:50%;
+    border:1px solid rgba(201,163,90,0.45);
+  }
+
+  .seal svg{
+    width:26px;
+    height:26px;
+    fill:var(--gold-soft);
+  }
+
+  @keyframes pulse{
+    0%,100%{ box-shadow:0 0 0 0 rgba(201,163,90,0.0); }
+    50%{ box-shadow:0 0 0 8px rgba(201,163,90,0.08); }
+  }
+
+  .tap-label{
+    font-size:12px;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+    opacity:.9;
+  }
+
+  .loading-note{
+    margin-top:26px;
+    font-size:11px;
+    letter-spacing:.15em;
+    color:var(--ink);
+    opacity:.35;
+    text-transform:uppercase;
+  }
+
+  /* ---------- VIDEO ---------- */
+  #videoWrap{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#000;
+    opacity:0;
+    transition:opacity .6s ease;
+  }
+  #videoWrap.show{ opacity:1; }
+
+  #vid{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    background:#000;
+  }
+
+  #muteBtn{
+    position:absolute;
+    bottom:22px;
+    right:18px;
+    z-index:20;
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    border:1px solid rgba(228,201,138,0.5);
+    background:rgba(18,24,31,0.55);
+    backdrop-filter:blur(4px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+  }
+  #muteBtn svg{ width:18px; height:18px; fill:var(--gold-soft); }
+
+  .replay{
+    position:absolute;
+    inset:0;
+    z-index:15;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:16px;
+    background:rgba(10,13,17,0.72);
+  }
+  .replay.show{ display:flex; }
+  .replay button{
+    appearance:none;
+    border:1px solid var(--gold);
+    background:transparent;
+    color:var(--gold-soft);
+    font-family:Georgia, serif;
+    font-size:13px;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    padding:12px 26px;
+    border-radius:2px;
+    cursor:pointer;
+  }
+  .replay p{
+    color:var(--ink);
+    font-size:16px;
+    opacity:.85;
+    letter-spacing:.03em;
+  }
+</style>
 </head>
 <body>
 
-    <div class="container">
-        <h1>Selamat Datang di Website Video Saya</h1>
-        <p>Di bawah ini adalah video yang dijalankan langsung dari GitHub Pages.</p>
-        
-        <!-- KODE UTAMA UNTUK MEMUTAR VIDEO -->
-        <video controls autoplay muted loop>
-            <source src="video-ku.mp4" type="video/mp4">
-            Maaf, browser kamu tidak mendukung pemutar video ini.
-        </video>
+<div id="stage">
+
+  <!-- COVER -->
+  <div id="cover">
+    <div class="frame">
+      <div class="eyebrow">Dengan Penuh Sukacita</div>
+      <div class="title">Kami Mengundang<br>Anda</div>
+      <div class="sub">Ketuk untuk membuka undangan</div>
+
+      <button id="openBtn" aria-label="Buka undangan">
+        <span class="seal">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </span>
+        <span class="tap-label">Buka</span>
+      </button>
+
+      <div class="loading-note">Mohon aktifkan suara</div>
     </div>
+  </div>
+
+  <!-- VIDEO -->
+  <div id="videoWrap">
+    <video id="vid" playsinline webkit-playsinline preload="auto">
+      <source src="video-ku.mp4" type="video/mp4">
+    </video>
+
+    <button id="muteBtn" aria-label="Bunyi">
+      <svg id="soundIcon" viewBox="0 0 24 24"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2c0-1.77-1-3.29-2.5-4.03v8.06c1.5-.74 2.5-2.26 2.5-4.03zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+    </button>
+
+    <div class="replay" id="replayScreen">
+      <p>Terima kasih</p>
+      <button id="replayBtn">Putar Ulang</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const cover = document.getElementById('cover');
+  const videoWrap = document.getElementById('videoWrap');
+  const vid = document.getElementById('vid');
+  const openBtn = document.getElementById('openBtn');
+  const muteBtn = document.getElementById('muteBtn');
+  const replayScreen = document.getElementById('replayScreen');
+  const replayBtn = document.getElementById('replayBtn');
+
+  function openInvitation(){
+    videoWrap.classList.add('show');
+    cover.classList.add('hide');
+
+    vid.muted = false;
+    vid.currentTime = 0;
+
+    const playPromise = vid.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        // fallback: kalau browser tetap menolak audio, putar dengan mute lalu unmute
+        vid.muted = true;
+        vid.play();
+        setTimeout(() => { vid.muted = false; }, 150);
+      });
+    }
+  }
+
+  openBtn.addEventListener('click', openInvitation);
+
+  muteBtn.addEventListener('click', () => {
+    vid.muted = !vid.muted;
+    muteBtn.style.opacity = vid.muted ? '0.5' : '1';
+  });
+
+  vid.addEventListener('ended', () => {
+    replayScreen.classList.add('show');
+  });
+
+  replayBtn.addEventListener('click', () => {
+    replayScreen.classList.remove('show');
+    vid.currentTime = 0;
+    vid.play();
+  });
+
+  // cegah zoom dobel-tap di mobile pada area video
+  document.addEventListener('dblclick', e => e.preventDefault());
+</script>
 
 </body>
 </html>
